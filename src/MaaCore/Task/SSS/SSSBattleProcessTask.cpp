@@ -1,11 +1,15 @@
 #include "SSSBattleProcessTask.h"
 
+#include <algorithm>
+
 #include "Config/GeneralConfig.h"
 #include "Config/Miscellaneous/SSSCopilotConfig.h"
 #include "Config/TaskData.h"
 #include "Controller/Controller.h"
 #include "Task/ProcessTask.h"
 #include "Utils/Logger.hpp"
+#include "Utils/StringMisc.hpp"
+#include "Vision/RegionOCRer.h"
 
 using namespace asst::battle;
 using namespace asst::battle::sss;
@@ -414,11 +418,69 @@ bool asst::SSSBattleProcessTask::draw_card(bool with_retry, const cv::Mat& reusa
         task.set_task_delay(0).set_retry_times(0);
     }
     task.set_reusable_image(image);
-    const bool ret = task.run();
-    if (ret) {
-        mark_deployment_check_cooldown();
+    if (!task.run()) {
+        return false;
     }
-    return ret;
+    const auto click_time = std::chrono::steady_clock::now();
+
+    // 识别到可用的橙色 ｢调配干员｣ 按钮只代表点了下去。OCR 点击前那一帧的
+    // ｢当前点数/单次消耗｣，确认当前点数确实下降后，才认为这次点击消耗了进度。
+    const auto hit = task.get_last_hit();
+    if (hit == nullptr || hit->image == nullptr || hit->image->empty()) {
+        LogWarn << __FUNCTION__ << "| no screenshot for draw card point check, skip cooldown";
+        return true;
+    }
+    const auto before = analyze_draw_card_points(*hit->image);
+    if (!before) {
+        LogWarn << __FUNCTION__ << "| failed to read draw card points before click, skip cooldown";
+        return true;
+    }
+
+    const auto deadline = click_time + DrawCardConsumeCheckTimeout;
+    do {
+        const auto after = analyze_draw_card_points(ctrler()->get_image());
+        if (after.has_value() && after->current < before->current) {
+            LogInfo << __FUNCTION__ << "| draw card points consumed" << before->current << "->" << after->current;
+            // 冷却从点击时刻起算：确认耗时的部分算在 500ms 里，超过 500ms 就不再补时。
+            mark_deployment_check_cooldown(click_time);
+            break;
+        }
+        if (std::chrono::steady_clock::now() >= deadline) {
+            LogWarn << __FUNCTION__ << "| draw card point consumption not confirmed, skip cooldown";
+            break;
+        }
+    } while (!need_exit() && sleep(static_cast<unsigned>(DrawCardConsumeCheckInterval.count())));
+
+    return true;
+}
+
+std::optional<asst::SSSBattleProcessTask::DrawCardPoints>
+    asst::SSSBattleProcessTask::analyze_draw_card_points(const cv::Mat& image) const
+{
+    RegionOCRer analyzer(image);
+    analyzer.set_task_info("SSSDrawCardPoints");
+    if (!analyzer.analyze()) {
+        LogWarn << __FUNCTION__ << "| OCR failed";
+        return std::nullopt;
+    }
+
+    const std::string& text = analyzer.get_result().text;
+    const auto slash_pos = text.find('/');
+    if (slash_pos == std::string::npos) {
+        LogWarn << __FUNCTION__ << "| invalid OCR result:" << text;
+        return std::nullopt;
+    }
+
+    const std::string_view view = text;
+    DrawCardPoints points;
+    if (!utils::chars_to_number<int, true>(view.substr(0, slash_pos), points.current) ||
+        !utils::chars_to_number<int, true>(view.substr(slash_pos + 1), points.cost) || points.current < 0 ||
+        points.cost <= 0) {
+        LogWarn << __FUNCTION__ << "| invalid OCR result:" << text;
+        return std::nullopt;
+    }
+
+    return points;
 }
 
 bool asst::SSSBattleProcessTask::deploy_oper_and_update_deployment(
@@ -437,9 +499,9 @@ bool asst::SSSBattleProcessTask::deploy_oper_and_update_deployment(
     return update_deployment();
 }
 
-void asst::SSSBattleProcessTask::mark_deployment_check_cooldown()
+void asst::SSSBattleProcessTask::mark_deployment_check_cooldown(std::chrono::steady_clock::time_point start)
 {
-    m_deployment_check_cooldown_until = std::chrono::steady_clock::now() + DeploymentCheckCooldown;
+    m_deployment_check_cooldown_until = std::max(m_deployment_check_cooldown_until, start + DeploymentCheckCooldown);
 }
 
 bool asst::SSSBattleProcessTask::check_and_get_drops(const cv::Mat& reusable)

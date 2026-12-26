@@ -1,5 +1,6 @@
 #pragma once
 #include <chrono>
+#include <optional>
 #include <set>
 
 #include "Task/Miscellaneous/BattleProcessTask.h"
@@ -29,19 +30,28 @@ protected:
 
     virtual bool wait_until_start(bool weak = true) override;
 
+    struct DrawCardPoints
+    {
+        int current = 0;
+        int cost = 0;
+    };
+
     bool update_deployment_with_skip(const cv::Mat& reusable = cv::Mat());
     bool check_and_do_strategy(const cv::Mat& reusable = cv::Mat());
     bool check_if_start_over(const battle::copilot::Action& action);
     bool draw_card(bool with_retry = true, const cv::Mat& reusable = cv::Mat());
+    std::optional<DrawCardPoints> analyze_draw_card_points(const cv::Mat& image) const;
     bool check_and_get_drops(const cv::Mat& reusable = cv::Mat());
     bool deploy_oper_and_update_deployment(
         battle::Role role,
         const std::string& name,
         const Point& loc,
         battle::DeployDirection direction);
-    void mark_deployment_check_cooldown();
+    void mark_deployment_check_cooldown(std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now());
 
     static constexpr auto DeploymentCheckCooldown = std::chrono::milliseconds(500);
+    static constexpr auto DrawCardConsumeCheckInterval = std::chrono::milliseconds(100);
+    static constexpr auto DrawCardConsumeCheckTimeout = std::chrono::milliseconds(1000);
     std::chrono::steady_clock::time_point m_deployment_check_cooldown_until {};
 
     battle::sss::CombatData m_sss_combat_data;

@@ -5583,6 +5583,7 @@
         "roi": [1060, 440, 120, 120]
     },
     "SSSDrawCard": {
+        "Doc": "仅在 ｢调配干员｣ 按钮橙色高亮、可点击时命中；点数不足或待部署区已满而变灰时不命中",
         "action": "ClickSelf",
         "method": "HSVCount",
         "colorScales": [
@@ -5593,6 +5594,12 @@
         ],
         "templThreshold": 0.8,
         "roi": [1151, 319, 129, 157]
+    },
+    "SSSDrawCardPoints": {
+        "Doc": "保全派驻战斗中 ｢调配干员｣ 按钮上的调配点数（当前点数/单次消耗），用于点击后确认消耗",
+        "baseTask": "NumberOcrReplace",
+        "roi": [1180, 420, 100, 45],
+        "binThreshold": [0, 255]
     },
     "SSSSettlement": {
         "action": "ClickSelf",
