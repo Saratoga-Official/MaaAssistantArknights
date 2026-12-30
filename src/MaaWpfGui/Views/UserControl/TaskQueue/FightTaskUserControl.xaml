@@ -391,7 +391,7 @@
                                     <!--  当 CustomStageCode 为 true 时显示 TextBox  -->
                                     <TextBox
                                         Height="30"
-                                        hc:InfoElement.Placeholder="{DynamicResource TaskQueue.Stage.Label.Default}"
+                                        hc:InfoElement.Placeholder="{DynamicResource Common.NotSelected}"
                                         IsEnabled="{c:Binding '!DataContext.IsStageItemDragging',
                                                               RelativeSource={RelativeSource Mode=FindAncestor,
                                                                                              AncestorType={x:Type UserControl}}}"
@@ -533,12 +533,6 @@
                 <CheckBox Content="{DynamicResource TaskQueue.CustomStageCode}" IsChecked="{Binding CustomStageCode}" />
                 <controls:TooltipBlock TooltipText="{DynamicResource TaskQueue.CustomStageCode.Tip}" />
             </StackPanel>
-            <ComboBox
-                hc:InfoElement.Title="{DynamicResource TaskQueue.Fight.StageResetMode}"
-                DisplayMemberPath="Display"
-                ItemsSource="{Binding StageResetModeList}"
-                SelectedValue="{Binding StageResetMode}"
-                SelectedValuePath="Value" />
             <CheckBox
                 Margin="0,10"
                 Content="{DynamicResource TaskQueue.Fight.UseAlternateStage}"

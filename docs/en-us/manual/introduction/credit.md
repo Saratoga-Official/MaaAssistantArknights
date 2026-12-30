@@ -8,7 +8,7 @@ icon: solar:shop-2-bold
 - Automatically visits friends to obtain credit points and shops at the credit store.
 - Support for earning credits through combat:
   - MAA will use a support operator to clear the `OF-1` stage from Heart of Surging Flame. Please ensure this stage is unlocked.
-  - This feature won't activate when the stage selection is set to `Current/Last`.
+  - This feature won't activate when the stage selection is set to `Current/Last (once)`.
 
 ## Advanced Settings
 

@@ -2188,7 +2188,7 @@ DEBUG 目錄下儲存的圖片有數量限制，超出後會自動清理舊圖�
     <system:String x:Key="TaskQueue.DepotMaintain.PlanInventoryEnough">#{0}：{1} 已充足 {2}/{3}</system:String>
     <system:String x:Key="TaskQueue.DepotMaintain.PlanInventoryInsufficient">#{0}：{1} 不足 {2}/{3}，需刷取 {4}</system:String>
     <system:String x:Key="TaskQueue.DepotMaintain.PlanNoPlan">未設定任何計畫</system:String>
-    <system:String x:Key="TaskQueue.DepotMaintain.PlanNoStage">#{0}：關卡未指定或為 ｢目前/上次｣</system:String>
+    <system:String x:Key="TaskQueue.DepotMaintain.PlanNoStage">#{0}：關卡未選擇</system:String>
     <system:String x:Key="TaskQueue.DepotMaintain.PlanSanityInsufficient">#{0}：理智不足（目前 {1}，低於關卡消耗 {2}），已跳過</system:String>
     <system:String x:Key="TaskQueue.DepotMaintain.PlanSkippedActivity">目前有活動進行中</system:String>
     <system:String x:Key="TaskQueue.DepotMaintain.PlanSkippedResourceCollection">目前處於資源收集限時全天開放期間</system:String>
@@ -2232,7 +2232,7 @@ DEBUG 目錄下儲存的圖片有數量限制，超出後會自動清理舊圖�
     <system:String x:Key="TaskQueue.Fight.MedicineExpireDays.Tip">只吃遊戲內顯示不足 N 天的理智藥，顯示 ｢N 天｣ 及以上的不吃。</system:String>
     <system:String x:Key="TaskQueue.Fight.NoActivity">暫無活動</system:String>
     <system:String x:Key="TaskQueue.Fight.PerformBattles">指定次數</system:String>
-    <system:String x:Key="TaskQueue.Fight.PermanentStageBlocksStages">目前選中的關卡 ｢{0}｣ 為常駐關卡或目前/上次，其後的關卡不會被選中執行</system:String>
+    <system:String x:Key="TaskQueue.Fight.PermanentStageBlocksStages">目前選中的關卡 ｢{0}｣ 會阻止其後的關卡被選中執行</system:String>
     <system:String x:Key="TaskQueue.Fight.Quantity">刷取數量</system:String>
     <system:String x:Key="TaskQueue.Fight.Series">代理倍率</system:String>
     <system:String x:Key="TaskQueue.Fight.Series.Tip" xml:space="preserve">• AUTO:
@@ -2248,6 +2248,7 @@ DEBUG 目錄下儲存的圖片有數量限制，超出後會自動清理舊圖�
 不調整遊戲內代理倍率設定</system:String>
     <system:String x:Key="TaskQueue.Fight.SkippedEmptyStagePlan">關卡計畫為空</system:String>
     <system:String x:Key="TaskQueue.Fight.SkippedNoOpenStage">關卡計畫內沒有當日開放的關卡</system:String>
+    <system:String x:Key="TaskQueue.Fight.SkippedNoStageSelected">關卡計畫內未選擇關卡</system:String>
     <system:String x:Key="TaskQueue.Fight.SkippedWeeklySchedule">週計畫今日未勾選</system:String>
     <system:String x:Key="TaskQueue.Fight.SpecifiedDrops.Tip" xml:space="preserve">實際進入的關卡仍由下方 ｢{key=TaskQueue.Fight.StageSelect}｣ / ｢{key=TaskQueue.Fight.CandidateStages}｣ 決定。
 • {key=TaskQueue.Fight.Quantity}：以目前理智作戰任務中該材料的掉落數量為目標，達到設定數量後停止。
@@ -2257,7 +2258,6 @@ DEBUG 目錄下儲存的圖片有數量限制，超出後會自動清理舊圖�
     <system:String x:Key="TaskQueue.Fight.SpecifiedDropsInventoryEnough">{0} 已充足 {1}/{2}</system:String>
     <system:String x:Key="TaskQueue.Fight.SpecifiedDropsInventoryUnavailable">任務 ｢{0}｣ 啟用了 {key=TaskQueue.Fight.TargetInventory}，但目前沒有可用的庫存數據，已跳過。可透過 ｢{key=TaskQueue.Task.UserDataUpdate}｣ 任務或 ｢{key=Toolbox.Title}-{key=Depot.Title}｣ 更新庫存。</system:String>
     <system:String x:Key="TaskQueue.Fight.StagePlan.Tip">將執行第一個開放的關卡, 如所有關卡均未開放則跳過目前任務\n目前執行: {0}</system:String>
-    <system:String x:Key="TaskQueue.Fight.StageResetMode">過期活動關卡重設為</system:String>
     <system:String x:Key="TaskQueue.Fight.StageSelect">關卡選擇</system:String>
     <system:String x:Key="TaskQueue.Fight.TargetInventory">目標庫存</system:String>
     <system:String x:Key="TaskQueue.Fight.UseAlternateStage">使用備選關卡</system:String>
@@ -2377,7 +2377,7 @@ DEBUG 目錄下儲存的圖片有數量限制，超出後會自動清理舊圖�
     <system:String x:Key="TaskQueue.Stage.LS">經驗</system:String>
     <system:String x:Key="TaskQueue.Stage.LS.Tip">LS: 經驗</system:String>
     <system:String x:Key="TaskQueue.Stage.Label.DaysLeftOpen" xml:space="preserve">剩餘天數: </system:String>
-    <system:String x:Key="TaskQueue.Stage.Label.Default">目前/上次</system:String>
+    <system:String x:Key="TaskQueue.Stage.Label.Default">目前/上次（僅一次）</system:String>
     <system:String x:Key="TaskQueue.Stage.Label.Inventory">庫存</system:String>
     <system:String x:Key="TaskQueue.Stage.Label.LessThanOneDay">不到 1 天</system:String>
     <system:String x:Key="TaskQueue.Stage.Label.OrundumEfficiency">{0} 合成玉/理智</system:String>

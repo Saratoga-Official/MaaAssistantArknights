@@ -237,7 +237,7 @@
                                         <!--  当 IsStageManually 为 true 时显示 TextBox  -->
                                         <TextBox
                                             Height="30"
-                                            hc:InfoElement.Placeholder="{DynamicResource TaskQueue.Stage.Label.Default}"
+                                            hc:InfoElement.Placeholder="{DynamicResource Common.NotSelected}"
                                             Text="{Binding Stage, UpdateSourceTrigger=PropertyChanged}"
                                             ToolTip="{DynamicResource TaskQueue.CustomStageCode.Tip}"
                                             Visibility="{c:Binding 'DataContext.IsStageManually',

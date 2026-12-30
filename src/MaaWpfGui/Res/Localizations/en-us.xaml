@@ -2188,7 +2188,7 @@ Enter ｢SSReopen-XX｣ once to clear all normal stages with Auto-Deploy in SS r
     <system:String x:Key="TaskQueue.DepotMaintain.PlanInventoryEnough">#{0}: {1} sufficient {2}/{3}</system:String>
     <system:String x:Key="TaskQueue.DepotMaintain.PlanInventoryInsufficient">#{0}: {1} insufficient {2}/{3}, need {4}</system:String>
     <system:String x:Key="TaskQueue.DepotMaintain.PlanNoPlan">No plans configured</system:String>
-    <system:String x:Key="TaskQueue.DepotMaintain.PlanNoStage">#{0}: stage not specified or is "Current/Last"</system:String>
+    <system:String x:Key="TaskQueue.DepotMaintain.PlanNoStage">#{0}: no stage selected</system:String>
     <system:String x:Key="TaskQueue.DepotMaintain.PlanSanityInsufficient">#{0}: Insufficient sanity ({1}, below stage cost {2}), skipped</system:String>
     <system:String x:Key="TaskQueue.DepotMaintain.PlanSkippedActivity">An event is in progress</system:String>
     <system:String x:Key="TaskQueue.DepotMaintain.PlanSkippedResourceCollection">Resource collection limited-time all-day open is in progress</system:String>
@@ -2232,7 +2232,7 @@ Enter ｢SSReopen-XX｣ once to clear all normal stages with Auto-Deploy in SS r
     <system:String x:Key="TaskQueue.Fight.MedicineExpireDays.Tip">Only uses medicine displayed as less than "N days" in-game; anything displayed as "N days" or more will not be used.</system:String>
     <system:String x:Key="TaskQueue.Fight.NoActivity">No activity</system:String>
     <system:String x:Key="TaskQueue.Fight.PerformBattles">Perform Battles</system:String>
-    <system:String x:Key="TaskQueue.Fight.PermanentStageBlocksStages">The selected stage ｢{0}｣ is a permanent stage or Current/Last; subsequent stages will not be selected</system:String>
+    <system:String x:Key="TaskQueue.Fight.PermanentStageBlocksStages">The selected stage ｢{0}｣ prevents subsequent stages from being selected</system:String>
     <system:String x:Key="TaskQueue.Fight.Quantity">Farm</system:String>
     <system:String x:Key="TaskQueue.Fight.Series">Series</system:String>
     <system:String x:Key="TaskQueue.Fight.Series.Tip" xml:space="preserve">• AUTO:
@@ -2248,6 +2248,7 @@ If the number of battles is not enough to complete the set multiplier (such as o
 Do not adjust the proxy multiplier setting in the game</system:String>
     <system:String x:Key="TaskQueue.Fight.SkippedEmptyStagePlan">Stage plan is empty</system:String>
     <system:String x:Key="TaskQueue.Fight.SkippedNoOpenStage">No stage in the plan is open today</system:String>
+    <system:String x:Key="TaskQueue.Fight.SkippedNoStageSelected">No stage is selected in the plan</system:String>
     <system:String x:Key="TaskQueue.Fight.SkippedWeeklySchedule">Weekly schedule is not enabled for today</system:String>
     <system:String x:Key="TaskQueue.Fight.SpecifiedDrops.Tip" xml:space="preserve">The stage entered is still determined by the options below: ｢{key=TaskQueue.Fight.StageSelect}｣ / ｢{key=TaskQueue.Fight.CandidateStages}｣.
 • {key=TaskQueue.Fight.Quantity}: uses the selected material's drop count in this combat task as the target, and stops when the set amount is reached.
@@ -2257,7 +2258,6 @@ Do not adjust the proxy multiplier setting in the game</system:String>
     <system:String x:Key="TaskQueue.Fight.SpecifiedDropsInventoryEnough">{0} sufficient {1}/{2}</system:String>
     <system:String x:Key="TaskQueue.Fight.SpecifiedDropsInventoryUnavailable">Task "{0}" uses {key=TaskQueue.Fight.TargetInventory}, but no inventory data is currently available, so it was skipped. Update it via the ｢{key=TaskQueue.Task.UserDataUpdate}｣ task or ｢{key=Toolbox.Title}-{key=Depot.Title}｣.</system:String>
     <system:String x:Key="TaskQueue.Fight.StagePlan.Tip">Executes the first open stage. If all stages are closed, skips the current task.\nCurrent execution: {0}</system:String>
-    <system:String x:Key="TaskQueue.Fight.StageResetMode">Closed stage is reset to</system:String>
     <system:String x:Key="TaskQueue.Fight.StageSelect">Stage</system:String>
     <system:String x:Key="TaskQueue.Fight.TargetInventory">Goal</system:String>
     <system:String x:Key="TaskQueue.Fight.UseAlternateStage">Use alternative stage</system:String>
@@ -2377,7 +2377,7 @@ Right-clicking other options will check/uncheck this option simultaneously</syst
     <system:String x:Key="TaskQueue.Stage.LS">LS</system:String>
     <system:String x:Key="TaskQueue.Stage.LS.Tip">LS: Battle Record</system:String>
     <system:String x:Key="TaskQueue.Stage.Label.DaysLeftOpen" xml:space="preserve">Days left open:&#160;</system:String>
-    <system:String x:Key="TaskQueue.Stage.Label.Default">Cur/Last</system:String>
+    <system:String x:Key="TaskQueue.Stage.Label.Default">Cur/Last (once)</system:String>
     <system:String x:Key="TaskQueue.Stage.Label.Inventory">Inv:</system:String>
     <system:String x:Key="TaskQueue.Stage.Label.LessThanOneDay">Less than 1 day</system:String>
     <system:String x:Key="TaskQueue.Stage.Label.OrundumEfficiency">{0} Orundum/Sanity</system:String>

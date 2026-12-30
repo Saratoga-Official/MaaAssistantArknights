@@ -44,9 +44,10 @@ Some features on this page are implemented by the UI layer (such as Target Inven
 
 ### Stage Selection
 
-- If your desired stage isn't in the selection menu, choose `Current/Last` in MAA, then manually navigate to the stage in-game.
+- If your desired stage isn't in the selection menu, choose `Current/Last (once)` in MAA, then manually navigate to the stage in-game.
   Ensure you're on the stage details screen with the stage name and remaining sanity in the upper right and auto-deploy/start buttons in the lower right.
-- If you're not on this screen, `Current/Last` will automatically enter the "last operation" stage shown on the bottom right of the terminal home screen.
+- If you're not on this screen, `Current/Last (once)` will automatically enter the "last operation" stage shown on the bottom right of the terminal home screen.
+- `Current/Last (once)` takes effect only once during a task queue run and resets to `Not selected` after the task queue finishes.
 - You can also enable `Manual entry of stage names` in `Task Settings` - `Sanity Farming` - `Advanced Settings` to manually input stage codes. Currently supported stages include:
   - All main story stages. You can add `-NORMAL` or `-HARD` at the end to switch difficulty: Chapters 10-14 map to Standard/Adverse, while Chapters 15+ map to Normal/Raid.
   - All regular resource stages (LMD `CE-1`–`CE-6`, EXP `LS-1`–`LS-6`, Skill Summary `CA-1`–`CA-5`, Purchase Certificate `AP-1`–`AP-5`, Carbon `SK-1`–`SK-5`). Entering a specific code (e.g. `CE-5`, `AP-4`) runs that exact stage; entering a prefix alone (`CE`, `LS`, `CA`, `AP`, `SK`) automatically finds the highest open auto-deployable stage.

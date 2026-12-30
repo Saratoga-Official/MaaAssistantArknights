@@ -1251,7 +1251,7 @@ public class TaskQueueViewModel : Screen
                 AddLog(LocalizationHelper.GetString("TaskQueue.PostAction.CloseArknightsFailed"), UiLogColor.Error);
             }
 
-            ResetAllTemporaryVariable();
+            ResetAllTemporaryVariable(resetCurrentLastStage: false);
         }
 
         await LinkStart();
@@ -2314,14 +2314,15 @@ public class TaskQueueViewModel : Screen
     /// 还原所有临时变量（右键半选）
     /// </summary>
     /// <param name="refreshUI">是否刷新UI</param>
-    public void ResetAllTemporaryVariable(bool refreshUI = true)
+    /// <param name="resetCurrentLastStage">是否把 ｢当前/上次（仅一次）｣ 重置为 ｢不选择｣。</param>
+    public void ResetAllTemporaryVariable(bool refreshUI = true, bool resetCurrentLastStage = true)
     {
         foreach (var item in ConfigFactory.CurrentConfig.TaskQueue.ToList())
         {
             switch (item)
             {
                 case FightTask fight:
-                    FightTaskUserControlModel.ResetFightVariables(fight);
+                    FightTaskUserControlModel.ResetFightVariables(fight, resetCurrentLastStage);
                     if (refreshUI && TaskSettingVisibilityInfo.CurrentTask == fight)
                     {
                         RefreshTaskModel(fight);

@@ -2190,7 +2190,7 @@ MAA は非インストール型のアプリケーションであり、レジス�
     <system:String x:Key="TaskQueue.DepotMaintain.PlanInventoryEnough">#{0}：{1} 十分 {2}/{3}</system:String>
     <system:String x:Key="TaskQueue.DepotMaintain.PlanInventoryInsufficient">#{0}：{1} 不足 {2}/{3}、{4} 個必要</system:String>
     <system:String x:Key="TaskQueue.DepotMaintain.PlanNoPlan">計画が設定されていません</system:String>
-    <system:String x:Key="TaskQueue.DepotMaintain.PlanNoStage">#{0}：ステージ未指定または ｢現在/前回｣</system:String>
+    <system:String x:Key="TaskQueue.DepotMaintain.PlanNoStage">#{0}：ステージが選択されていません</system:String>
     <system:String x:Key="TaskQueue.DepotMaintain.PlanSanityInsufficient">#{0}：理性不足（現在 {1}、消費 {2} 未満）、スキップしました</system:String>
     <system:String x:Key="TaskQueue.DepotMaintain.PlanSkippedActivity">イベント開催中</system:String>
     <system:String x:Key="TaskQueue.DepotMaintain.PlanSkippedResourceCollection">資源収集の期間限定全日開放中</system:String>
@@ -2234,7 +2234,7 @@ MAA は非インストール型のアプリケーションであり、レジス�
     <system:String x:Key="TaskQueue.Fight.MedicineExpireDays.Tip">ゲーム内で ｢N日｣ 未満と表示される回復剤のみ使用し、｢N日｣ 以上は使用しません。</system:String>
     <system:String x:Key="TaskQueue.Fight.NoActivity">活動なし</system:String>
     <system:String x:Key="TaskQueue.Fight.PerformBattles">周回数指定</system:String>
-    <system:String x:Key="TaskQueue.Fight.PermanentStageBlocksStages">選択されたステージ ｢{0}｣ は常設ステージまたは現在/最後のため、後続のステージは選択されません</system:String>
+    <system:String x:Key="TaskQueue.Fight.PermanentStageBlocksStages">選択されたステージ ｢{0}｣ により、後続のステージは選択されません</system:String>
     <system:String x:Key="TaskQueue.Fight.Quantity">ドロップ数</system:String>
     <system:String x:Key="TaskQueue.Fight.Series">連戦回数</system:String>
     <system:String x:Key="TaskQueue.Fight.Series.Tip" xml:space="preserve">• 自動:
@@ -2250,6 +2250,7 @@ MAA は非インストール型のアプリケーションであり、レジス�
 ゲーム内で代理乗数の設定を調整しません。</system:String>
     <system:String x:Key="TaskQueue.Fight.SkippedEmptyStagePlan">ステージ計画が空です</system:String>
     <system:String x:Key="TaskQueue.Fight.SkippedNoOpenStage">計画内に本日開放中のステージがありません</system:String>
+    <system:String x:Key="TaskQueue.Fight.SkippedNoStageSelected">計画内に選択されたステージがありません</system:String>
     <system:String x:Key="TaskQueue.Fight.SkippedWeeklySchedule">週次スケジュールで今日が未選択</system:String>
     <system:String x:Key="TaskQueue.Fight.SpecifiedDrops.Tip" xml:space="preserve">実際に入るステージは、引き続き下の ｢{key=TaskQueue.Fight.StageSelect}｣ / ｢{key=TaskQueue.Fight.CandidateStages}｣ で決まります。
 • {key=TaskQueue.Fight.Quantity}: この理性作戦タスク中で、その素材のドロップ数が設定値に達するまで周回します。
@@ -2259,7 +2260,6 @@ MAA は非インストール型のアプリケーションであり、レジス�
     <system:String x:Key="TaskQueue.Fight.SpecifiedDropsInventoryEnough">{0} 十分 {1}/{2}</system:String>
     <system:String x:Key="TaskQueue.Fight.SpecifiedDropsInventoryUnavailable">タスク ｢{0}｣ では {key=TaskQueue.Fight.TargetInventory} が有効ですが、利用可能な在庫データがないためスキップされました。｢{key=TaskQueue.Task.UserDataUpdate}｣ タスクまたは ｢{key=Toolbox.Title}-{key=Depot.Title}｣ で在庫を更新してください。</system:String>
     <system:String x:Key="TaskQueue.Fight.StagePlan.Tip">最初の開放したステージを実行します。すべてのステージが未開放の場合は、現在のタスクはスキップされます。\n現在実行中: {0}</system:String>
-    <system:String x:Key="TaskQueue.Fight.StageResetMode">期限切れのステージをこれにリセットする</system:String>
     <system:String x:Key="TaskQueue.Fight.StageSelect">ステージ</system:String>
     <system:String x:Key="TaskQueue.Fight.TargetInventory">目標在庫</system:String>
     <system:String x:Key="TaskQueue.Fight.UseAlternateStage">代替ステージを選択可能にする</system:String>
@@ -2379,7 +2379,7 @@ MAA は非インストール型のアプリケーションであり、レジス�
     <system:String x:Key="TaskQueue.Stage.LS">作戦記録(LS)</system:String>
     <system:String x:Key="TaskQueue.Stage.LS.Tip">LS：作戦記録</system:String>
     <system:String x:Key="TaskQueue.Stage.Label.DaysLeftOpen" xml:space="preserve">公開日まで: </system:String>
-    <system:String x:Key="TaskQueue.Stage.Label.Default">現在/前回</system:String>
+    <system:String x:Key="TaskQueue.Stage.Label.Default">現在/前回（1回のみ）</system:String>
     <system:String x:Key="TaskQueue.Stage.Label.Inventory">在庫</system:String>
     <system:String x:Key="TaskQueue.Stage.Label.LessThanOneDay">1日以内</system:String>
     <system:String x:Key="TaskQueue.Stage.Label.OrundumEfficiency">{0} 合成玉/理性</system:String>

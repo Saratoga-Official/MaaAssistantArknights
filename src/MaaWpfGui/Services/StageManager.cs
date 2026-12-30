@@ -42,6 +42,11 @@ namespace MaaWpfGui.Services;
 /// </summary>
 public class StageManager
 {
+    /// <summary>
+    /// 仅一次生效的 ｢当前/上次｣ 关卡标记，下发 Core 时转换为空字符串。
+    /// </summary>
+    public const string CurrentLastStage = "__CURRENT_LAST__";
+
     private const string StageApi = "gui/StageActivityV2.json";
     private const string TasksApi = "resource/tasks.json";
 
@@ -80,11 +85,6 @@ public class StageManager
             if (!string.IsNullOrEmpty(stage.DisplayKey))
             {
                 stage.Display = LocalizationHelper.GetString(stage.DisplayKey);
-            }
-
-            if (string.IsNullOrEmpty(stage.Value))
-            {
-                stage.Display = LocalizationHelper.GetString("TaskQueue.Stage.Label.Default");
             }
 
             if (!string.IsNullOrEmpty(stage.TipKey))
@@ -332,8 +332,11 @@ public class StageManager
     {
         return new()
         {
-            // ｢当前/上次｣ 关卡导航
-            { string.Empty, new() { Display = LocalizationHelper.GetString("TaskQueue.Stage.Label.Default"), Value = string.Empty } },
+            // ｢不选择｣
+            { string.Empty, new() { Display = LocalizationHelper.GetString("Common.NotSelected"), DisplayKey = "Common.NotSelected", Value = string.Empty } },
+
+            // ｢当前/上次（仅一次）｣ 关卡导航
+            { CurrentLastStage, new() { Display = LocalizationHelper.GetString("TaskQueue.Stage.Label.Default"), DisplayKey = "TaskQueue.Stage.Label.Default", Value = CurrentLastStage } },
 
             // 周一和周日的关卡提示
             { "TaskQueue.Stage.Label.Prompt1", new() { TipKey = "TaskQueue.Stage.Label.Prompt1", OpenDaysOfWeek = [DayOfWeek.Monday], IsHidden = true } },
@@ -906,8 +909,25 @@ public class StageManager
     /// <returns>Whether stage is open</returns>
     public bool IsStageOpen(string? stage, DayOfWeek dayOfWeek)
     {
-        return stage is not null && GetStageInfo(stage).IsStageOpen(dayOfWeek);
+        if (string.IsNullOrEmpty(stage))
+        {
+            return false;
+        }
+
+        if (IsCurrentLastStage(stage))
+        {
+            return true;
+        }
+
+        return GetStageInfo(stage).IsStageOpen(dayOfWeek);
     }
+
+    /// <summary>
+    /// 判断关卡值是否为仅一次的 ｢当前/上次｣ 标记。
+    /// </summary>
+    /// <param name="stage">关卡值。</param>
+    /// <returns>是否为 ｢当前/上次｣ 标记。</returns>
+    public static bool IsCurrentLastStage(string? stage) => stage == CurrentLastStage;
 
     /// <summary>
     /// Gets open stage tips at specified day of week

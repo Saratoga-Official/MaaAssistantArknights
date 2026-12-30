@@ -21,6 +21,7 @@ using MaaWpfGui.Constants;
 using MaaWpfGui.Constants.Enums;
 using MaaWpfGui.Helper;
 using MaaWpfGui.Models.AsstTasks;
+using MaaWpfGui.Services;
 using MaaWpfGui.Utilities.ValueType;
 using MaaWpfGui.ViewModels.UI;
 using static MaaWpfGui.Main.AsstProxy;
@@ -222,10 +223,10 @@ public class MallTaskUserControlModel : TaskSettingsViewModel, MallTaskUserContr
                 }
 
                 var weekly = Enum.GetValues<DayOfWeek>().Where(d => !t.UseWeeklySchedule || (t.WeeklySchedule.TryGetValue(d, out var isEnabled) && isEnabled));
-                if (weekly.Any(day => GetStageForDayOfWeek(t, day) == string.Empty))
+                if (weekly.Any(day => StageManager.IsCurrentLastStage(GetStageForDayOfWeek(t, day))))
                 {
                     taskIndex = i;
-                    stageIndex = t.StagePlan.IndexOf(string.Empty);
+                    stageIndex = t.StagePlan.IndexOf(StageManager.CurrentLastStage);
                     fightStageEmpty = true;
                     break;
                 }
@@ -256,8 +257,9 @@ public class MallTaskUserControlModel : TaskSettingsViewModel, MallTaskUserContr
 
             string? GetStageForDayOfWeek(FightTask fightTask, DayOfWeek day)
             {
-                var result = fightTask.StagePlan.FirstOrDefault(stage => Instances.StageManager.IsStageOpen(stage, day));
-                result ??= fightTask.StagePlan.FirstOrDefault();
+                var candidates = fightTask.StagePlan.Where(stage => !string.IsNullOrEmpty(stage)).ToList();
+                var result = candidates.FirstOrDefault(stage => Instances.StageManager.IsStageOpen(stage, day));
+                result ??= candidates.FirstOrDefault();
                 return result;
             }
         }

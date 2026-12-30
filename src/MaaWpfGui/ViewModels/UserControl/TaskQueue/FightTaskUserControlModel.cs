@@ -29,6 +29,7 @@ using MaaWpfGui.Helper;
 using MaaWpfGui.Main;
 using MaaWpfGui.Models;
 using MaaWpfGui.Models.AsstTasks;
+using MaaWpfGui.Services;
 using MaaWpfGui.States;
 using MaaWpfGui.Utilities;
 using MaaWpfGui.Utilities.ValueType;
@@ -109,7 +110,6 @@ public partial class FightTaskUserControlModel : TaskSettingsViewModel, FightTas
         RebuildDropsList();
         SeriesList.RefreshLocalization();
         AnnihilationModeList.RefreshLocalization();
-        StageResetModeList.RefreshLocalization();
         foreach (var item in WeeklyScheduleSource)
         {
             item.RefreshLocalization();
@@ -179,7 +179,7 @@ public partial class FightTaskUserControlModel : TaskSettingsViewModel, FightTas
         {
             // 每次任务开始时用最新库存重算缺口（前序任务可能已经刷出了该材料）
             var stage = GetFightStage(startedFight.StagePlan);
-            if (!string.IsNullOrEmpty(stage))
+            if (!string.IsNullOrEmpty(stage) && !StageManager.IsCurrentLastStage(stage))
             {
                 // 与 append 序列化共用构建方法与次数口径（或门：次数限制与库存目标先到先停），
                 // 库存已达标时由 RefreshFightTaskDrops 置 0 跳过
@@ -354,7 +354,12 @@ public partial class FightTaskUserControlModel : TaskSettingsViewModel, FightTas
         get => GetTaskConfig<FightTask>().IsStageManually;
         set {
             bool ret = SetTaskConfig<FightTask>(t => t.IsStageManually == value, t => t.IsStageManually = value);
-            if (ret && !value)
+            if (!ret)
+            {
+                return;
+            }
+
+            if (!value)
             {
                 var stageList = Instances.StageManager.GetStageList().ToList();
                 var stagePlan = GetTaskConfig<FightTask>().StagePlan.ToList();
@@ -366,6 +371,12 @@ public partial class FightTaskUserControlModel : TaskSettingsViewModel, FightTas
                 SetTaskConfig<FightTask>(t => t.StagePlan.SequenceEqual(stagePlan), t => t.StagePlan = stagePlan);
                 RefreshCurrentStagePlan();
             }
+            else if (GetTaskConfig<FightTask>().StagePlan.Any(stage => StageManager.IsCurrentLastStage(stage)))
+            {
+                var stagePlan = GetTaskConfig<FightTask>().StagePlan.Select(stage => StageManager.IsCurrentLastStage(stage) ? string.Empty : stage).ToList();
+                SetTaskConfig<FightTask>(t => t.StagePlan.SequenceEqual(stagePlan), t => t.StagePlan = stagePlan);
+                RefreshCurrentStagePlan();
+            }
         }
     }
 
@@ -373,12 +384,22 @@ public partial class FightTaskUserControlModel : TaskSettingsViewModel, FightTas
     /// 重置未保存的作战参数。
     /// </summary>
     /// <param name="fight">作战任务配置。</param>
-    public static void ResetFightVariables(FightTask? fight)
+    /// <param name="resetCurrentLastStage">是否把 ｢当前/上次（仅一次）｣ 重置为 ｢不选择｣。</param>
+    public static void ResetFightVariables(FightTask? fight, bool resetCurrentLastStage = true)
     {
-        fight?.UseStone ??= false;
-        fight?.UseMedicine ??= false;
-        fight?.EnableTimesLimit ??= false;
-        fight?.EnableTargetDrop ??= false;
+        if (fight is null)
+        {
+            return;
+        }
+
+        fight.UseStone ??= false;
+        fight.UseMedicine ??= false;
+        fight.EnableTimesLimit ??= false;
+        fight.EnableTargetDrop ??= false;
+        if (resetCurrentLastStage && fight.StagePlan.Any(stage => StageManager.IsCurrentLastStage(stage)))
+        {
+            fight.StagePlan = [.. fight.StagePlan.Select(stage => StageManager.IsCurrentLastStage(stage) ? string.Empty : stage)];
+        }
     }
 
     /// <summary>
@@ -1031,7 +1052,7 @@ public partial class FightTaskUserControlModel : TaskSettingsViewModel, FightTas
     public void StagePlanTipRefresh()
     {
         var stage = GetFightStage(StagePlan.Select(i => i.Stage)) ?? "--";
-        if (stage == string.Empty)
+        if (StageManager.IsCurrentLastStage(stage))
         {
             stage = LocalizationHelper.GetString("TaskQueue.Stage.Label.Default");
         }
@@ -1098,7 +1119,6 @@ public partial class FightTaskUserControlModel : TaskSettingsViewModel, FightTas
             if (value)
             {
                 HideUnavailableStage = false;
-                StageResetMode = FightStageResetMode.Ignore;
             }
             else
             {
@@ -1187,7 +1207,6 @@ public partial class FightTaskUserControlModel : TaskSettingsViewModel, FightTas
             if (value)
             {
                 UseAlternateStage = false;
-                StageResetMode = FightStageResetMode.Current;
             }
             if (update)
             {
@@ -1195,16 +1214,6 @@ public partial class FightTaskUserControlModel : TaskSettingsViewModel, FightTas
                 RefreshCurrentStagePlan(); // 这个刷新可以优化
             }
         }
-    }
-
-    public LocalizedObservableList<FightStageResetMode> StageResetModeList { get; } = new(
-        (FightStageResetMode.Current, "TaskQueue.Stage.Label.Default"),
-        (FightStageResetMode.Ignore, "TaskQueue.NotSwitch"));
-
-    public FightStageResetMode StageResetMode
-    {
-        get => GetTaskConfig<FightTask>().StageResetMode;
-        set => SetTaskConfig<FightTask>(t => t.StageResetMode == value, t => t.StageResetMode = value);
     }
 
     /// <summary>
@@ -1401,7 +1410,7 @@ public partial class FightTaskUserControlModel : TaskSettingsViewModel, FightTas
     private static AsstFightTask BuildAsstFightTask(FightTask fight, string stage, int maxTimes)
     {
         var task = new AsstFightTask() {
-            Stage = Instances.StageManager.NormalizeStage(stage),
+            Stage = StageManager.IsCurrentLastStage(stage) ? string.Empty : Instances.StageManager.NormalizeStage(stage),
             Medicine = fight.UseMedicine != false ? fight.MedicineCount : 0,
             Stone = fight.UseStone != false ? fight.StoneCount : 0,
             Series = fight.Series,
@@ -1476,7 +1485,7 @@ public partial class FightTaskUserControlModel : TaskSettingsViewModel, FightTas
         using var refresh = new UiRefreshingScope(this);
         if (!UseAlternateStage && fight.StagePlan.Count == 0)
         {
-            fight.StagePlan.Add(string.Empty);
+            fight.StagePlan.Add(StageManager.CurrentLastStage);
         }
         RefreshStageList();
         RefreshCurrentStagePlan();
@@ -1511,10 +1520,7 @@ public partial class FightTaskUserControlModel : TaskSettingsViewModel, FightTas
     /// <summary>
     /// 更新关卡列表。
     /// 使用手动输入时，只更新关卡列表，不更新关卡选择
-    /// 使用隐藏当日不开放时，更新关卡列表，关卡选择为未开放的关卡时清空
-    /// 使用备选关卡时，更新关卡列表，关卡选择为未开放的关卡时在关卡列表中添加对应未开放关卡，避免清空导致进入上次关卡
-    /// 啥都不选时，更新关卡列表，关卡选择为未开放的关卡时在关卡列表中添加对应未开放关卡，避免清空导致进入上次关卡
-    /// 除手动输入外所有情况下，如果剩余理智为未开放的关卡，会被清空
+    /// 其余情况下，未开放或已过期的关卡保留原配置并在下拉中标记为过期，运行时跳过
     /// </summary>
     /// <returns>更新任务列表的Task</returns>
     // FIXME：被注入对象只能在 private 函数内使用，只有 Model 显示之后才会被注入。如果 Model 还没有触发 OnInitialActivate 时调用此函数，会导致空引用异常。
@@ -1523,33 +1529,11 @@ public partial class FightTaskUserControlModel : TaskSettingsViewModel, FightTas
     {
         return Execute.OnUIThreadAsync(async () => {
             using var log = new LogScope(_logger);
-            var stageList = Instances.StageManager.GetStageList();
             await TaskQueueViewModel.TaskQueueSerializingLock.WaitAsync();
             RefreshActivityInfo();
             using (var refresh = new UiRefreshingScope(this))
             {
                 RefreshStageList();
-                foreach (var task in ConfigFactory.CurrentConfig.TaskQueue.OfType<FightTask>().Where(i => !i.IsStageManually))
-                {
-                    var originalPlan = task.StagePlan.ToList();
-                    bool reset = false;
-                    for (int i = 0; i < task.StagePlan.Count; i++)
-                    {
-                        var stage = task.StagePlan[i];
-                        if (!stageList.Any(p => p.Value == stage))
-                        {
-                            reset = true;
-                            if (task.StageResetMode == FightStageResetMode.Current)
-                            {
-                                task.StagePlan[i] = string.Empty;
-                            }
-                        }
-                    }
-                    if (reset)
-                    {
-                        _logger.Information("Reset non-existing stage: {} to {}", string.Join(", ", originalPlan), string.Join(", ", task.StagePlan));
-                    }
-                }
                 RefreshCurrentStagePlan();
             }
             TaskQueueViewModel.TaskQueueSerializingLock.Release();
@@ -1598,15 +1582,17 @@ public partial class FightTaskUserControlModel : TaskSettingsViewModel, FightTas
         }
         var stageList = Instances.StageManager.GetStageList().ToList();
         var listCurrent = current.StagePlan.ToList();
+        var dayOfWeek = Instances.TaskQueueViewModel.CurDayOfWeek;
 
         var listSource = stageList
-            .Select(i => new StageSourceItem() {
-                Display = i.Display,
-                Value = i.Value,
-                IsVisible = !HideUnavailableStage || i.IsStageOpen(Instances.TaskQueueViewModel.CurDayOfWeek),
-                IsOpen = Instances.StageManager.GetStageList()
-                    .FirstOrDefault(p => p.Value == i.Value)
-                    ?.IsStageOpen(Instances.TaskQueueViewModel.CurDayOfWeek) ?? true,
+            .Select(i => {
+                var isSpecialStage = string.IsNullOrEmpty(i.Value) || StageManager.IsCurrentLastStage(i.Value);
+                return new StageSourceItem() {
+                    Display = i.Display,
+                    Value = i.Value,
+                    IsVisible = !HideUnavailableStage || isSpecialStage || i.IsStageOpen(dayOfWeek),
+                    IsOpen = isSpecialStage || i.IsStageOpen(dayOfWeek),
+                };
             }).ToList();
 
         // 补过期关卡进来
@@ -1736,7 +1722,7 @@ public partial class FightTaskUserControlModel : TaskSettingsViewModel, FightTas
         public bool IsOutdated { get; set; } = false;
     }
 
-    public class StagePlanItem(FightTaskUserControlModel owner, string stage = "") : PropertyChangedBase
+    public class StagePlanItem(FightTaskUserControlModel owner, string stage = StageManager.CurrentLastStage) : PropertyChangedBase
     {
         public string Stage
         {
@@ -1753,13 +1739,18 @@ public partial class FightTaskUserControlModel : TaskSettingsViewModel, FightTas
                     return;
                 }
 
-                IsOpen = Instances.TaskQueueViewModel.IsStageOpen(value);
+                IsOpen = IsStagePlanItemOpen(value);
                 owner.SetFightParams();
             }
         } = stage;
 
         // 仅供 ComboBox本身 和 手写Stage的TextBlock 绑定使用
-        public bool IsOpen { get => field; set => SetAndNotify(ref field, value); } = Instances.TaskQueueViewModel.IsStageOpen(stage);
+        public bool IsOpen { get => field; set => SetAndNotify(ref field, value); } = IsStagePlanItemOpen(stage);
+
+        private static bool IsStagePlanItemOpen(string value)
+        {
+            return string.IsNullOrEmpty(value) || StageManager.IsCurrentLastStage(value) || Instances.TaskQueueViewModel.IsStageOpen(value);
+        }
     }
 
     #endregion UI Item
@@ -1786,6 +1777,10 @@ public partial class FightTaskUserControlModel : TaskSettingsViewModel, FightTas
                 {
                     Instances.TaskQueueViewModel.AddLog(LocalizationHelper.GetString("TaskQueue.Fight.SkippedEmptyStagePlan"), UiLogColor.Error);
                 }
+                else if (fight.StagePlan.All(stage => string.IsNullOrEmpty(stage)))
+                {
+                    Instances.TaskQueueViewModel.AddLog(LocalizationHelper.GetString("TaskQueue.Fight.SkippedNoStageSelected"), UiLogColor.Info);
+                }
                 else
                 {
                     Instances.TaskQueueViewModel.AddLog(LocalizationHelper.GetString("TaskQueue.Fight.SkippedNoOpenStage"), UiLogColor.Info);
@@ -1795,14 +1790,14 @@ public partial class FightTaskUserControlModel : TaskSettingsViewModel, FightTas
             }
 
             // 选关逻辑为从上至下找第一个开放关卡，
-            // 常驻关卡（如剿灭、1-7）或"当前/上次"（空字符串）一旦被选中便不会继续往下查找，
+            // 常驻关卡（如剿灭、1-7）或"当前/上次"一旦被选中便不会继续往下查找，
             // 因此其后配置的关卡不会被选中执行
-            if (taskId is null && (stage == string.Empty || IsPermanentStage(stage)))
+            if (taskId is null && (StageManager.IsCurrentLastStage(stage) || IsPermanentStage(stage)))
             {
                 int stageIndex = fight.StagePlan.IndexOf(stage);
                 if (stageIndex >= 0 && stageIndex < fight.StagePlan.Count - 1)
                 {
-                    var stageName = stage == string.Empty
+                    var stageName = StageManager.IsCurrentLastStage(stage)
                         ? LocalizationHelper.GetString("TaskQueue.Stage.Label.Default")
                         : Instances.StageManager.GetStageInfo(stage).Display;
                     Instances.TaskQueueViewModel.AddLog(

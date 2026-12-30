@@ -184,7 +184,7 @@ public class DepotMaintainTaskUserControlModel : TaskSettingsViewModel, DepotMai
         }
 
         // 复用 FightSettings 的公共方法，用最新库存重算缺口
-        var stage = GetFightStage([plan.Stage]);
+        var stage = StageManager.IsCurrentLastStage(plan.Stage) ? null : GetFightStage([plan.Stage]);
         if (!string.IsNullOrEmpty(stage))
         {
             var fight = new AsstFightTask() {
@@ -234,7 +234,8 @@ public class DepotMaintainTaskUserControlModel : TaskSettingsViewModel, DepotMai
 
             foreach (var (plan, index) in plans)
             {
-                if (plan.TaskId > 0 || string.IsNullOrEmpty(plan.DropId) || plan.DropCount <= 0 ||
+                if (plan.TaskId > 0 || string.IsNullOrEmpty(plan.Stage) || StageManager.IsCurrentLastStage(plan.Stage) ||
+                    string.IsNullOrEmpty(plan.DropId) || plan.DropCount <= 0 ||
                     !Instances.StageManager.IsStageOpen(plan.Stage, Instances.TaskQueueViewModel.CurDayOfWeek))
                 {
                     continue;
@@ -562,6 +563,16 @@ public class DepotMaintainTaskUserControlModel : TaskSettingsViewModel, DepotMai
         }
     }
 
+    /// <summary>
+    /// 库存保持不支持 ｢当前/上次｣，空值与历史 ｢当前/上次｣ 统一归一化为 ｢不选择｣。
+    /// </summary>
+    /// <param name="stage">原始关卡值。</param>
+    /// <returns>归一化后的关卡值。</returns>
+    private static string NormalizeDepotStage(string? stage)
+    {
+        return string.IsNullOrEmpty(stage) || StageManager.IsCurrentLastStage(stage) ? string.Empty : stage ?? string.Empty;
+    }
+
     public bool IsStageManually
     {
         get => GetTaskConfig<DepotMaintainTask>().IsStageManually;
@@ -569,7 +580,7 @@ public class DepotMaintainTaskUserControlModel : TaskSettingsViewModel, DepotMai
             bool ret = SetTaskConfig<DepotMaintainTask>(t => t.IsStageManually == value, t => t.IsStageManually = value);
             if (ret && !value)
             {
-                var stageList = Instances.StageManager.GetStageList().Where(p => p.Value != AnnihilationName).ToList();
+                var stageList = Instances.StageManager.GetStageList().Where(p => p.Value != AnnihilationName && !StageManager.IsCurrentLastStage(p.Value)).ToList();
                 for (int i = 0; i < PlanList.Count; i++)
                 {
                     var normalized = Instances.StageManager.NormalizeStage(PlanList[i].Stage);
@@ -736,10 +747,19 @@ public class DepotMaintainTaskUserControlModel : TaskSettingsViewModel, DepotMai
         }
 
         using var refresh = new UiRefreshingScope(this);
-        var stageList = Instances.StageManager.GetStageList().Where(i => i.Value != AnnihilationName).ToList();
-        var listCurrent = current.PlanList.ToList();
+        var stageList = Instances.StageManager.GetStageList().Where(i => i.Value != AnnihilationName && !StageManager.IsCurrentLastStage(i.Value)).ToList();
+        var listCurrent = current.PlanList.Select(p => p with { Stage = NormalizeDepotStage(p.Stage) }).ToList();
+        var dayOfWeek = Instances.TaskQueueViewModel.CurDayOfWeek;
 
-        var listSource = stageList.Select(i => new StageSourceItem() { Display = i.Display, Value = i.Value, IsVisible = true, IsOpen = Instances.StageManager.GetStageList().FirstOrDefault(p => p.Value == i.Value)?.IsStageOpen(Instances.TaskQueueViewModel.CurDayOfWeek) ?? true }).ToList();
+        var listSource = stageList.Select(i => {
+            var isNotSelected = string.IsNullOrEmpty(i.Value);
+            return new StageSourceItem() {
+                Display = i.Display,
+                Value = i.Value,
+                IsVisible = true,
+                IsOpen = isNotSelected || Instances.StageManager.IsStageOpen(i.Value, dayOfWeek),
+            };
+        }).ToList();
 
         // 补过期关卡进来
         foreach (var item in listCurrent.Where(i => !listSource.Any(p => p.Value == i.Stage)))
@@ -778,7 +798,7 @@ public class DepotMaintainTaskUserControlModel : TaskSettingsViewModel, DepotMai
             // 根据 DropId 从掉落列表恢复 DropName，避免初始化显示为"不选择"
             var dropName = ResolvePlanDropName(plan.DropId);
 
-            var uiPlan = new DepotPlanItemViewModel(this, plan.Stage, plan.DropId, dropName, plan.DropCount, plan.UseMedicine, plan.MedicineCount, plan.UseStone, plan.StoneCount, plan.TaskId) {
+            var uiPlan = new DepotPlanItemViewModel(this, NormalizeDepotStage(plan.Stage), plan.DropId, dropName, plan.DropCount, plan.UseMedicine, plan.MedicineCount, plan.UseStone, plan.StoneCount, plan.TaskId) {
                 Index = index,
             };
             list.Add(uiPlan);
@@ -957,10 +977,10 @@ public class DepotMaintainTaskUserControlModel : TaskSettingsViewModel, DepotMai
                     continue;
                 }
 
-                var stage = GetFightStage([plan.Stage]);
+                var stage = StageManager.IsCurrentLastStage(plan.Stage) ? null : GetFightStage([plan.Stage]);
                 if (string.IsNullOrEmpty(stage))
                 {
-                    if (string.IsNullOrEmpty(plan.Stage))
+                    if (string.IsNullOrEmpty(plan.Stage) || StageManager.IsCurrentLastStage(plan.Stage))
                     {
                         Instances.TaskQueueViewModel.AddLog(LocalizationHelper.GetStringFormat("TaskQueue.DepotMaintain.PlanNoStage", i + 1), UiLogColor.Error);
                     }

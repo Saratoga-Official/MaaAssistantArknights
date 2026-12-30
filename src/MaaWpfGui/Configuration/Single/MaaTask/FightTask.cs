@@ -16,7 +16,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
-using MaaWpfGui.Constants.Enums;
+using MaaWpfGui.Services;
 using MaaWpfGui.Utilities;
 using static MaaWpfGui.Main.AsstProxy;
 
@@ -85,9 +85,9 @@ public class FightTask : BaseTask, IJsonOnDeserialized
     public int Series { get; set; }
 
     /// <summary>
-    /// Gets or sets 关卡列表, 从上往下选择第一个可用关卡
+    /// Gets or sets 关卡列表, 从上往下选择第一个可用关卡；空字符串表示不选择，<see cref="StageManager.CurrentLastStage"/> 表示仅一次的当前/上次。
     /// </summary>
-    public List<string> StagePlan { get; set; } = [string.Empty];
+    public List<string> StagePlan { get; set; } = [StageManager.CurrentLastStage];
 
     /// <summary>
     /// Gets or sets a value indicating whether 博朗台模式
@@ -138,8 +138,6 @@ public class FightTask : BaseTask, IJsonOnDeserialized
     /// </summary>
     public bool HideSeries { get; set; }
 
-    public FightStageResetMode StageResetMode { get; set; } = FightStageResetMode.Current;
-
     /// <summary>
     /// Gets or sets a value indicating whether 是否启用周计划
     /// </summary>
@@ -157,9 +155,13 @@ public class FightTask : BaseTask, IJsonOnDeserialized
         {
             UseStone = false;
         }
+        if (StagePlan.Any(stage => StageManager.IsCurrentLastStage(stage)))
+        {
+            StagePlan = [.. StagePlan.Select(stage => StageManager.IsCurrentLastStage(stage) ? string.Empty : stage)];
+        }
         if (!UseOptionalStage)
         {
-            StagePlan = StagePlan.Count == 1 ? StagePlan : [.. StagePlan.Append(string.Empty).Take(1)];
+            StagePlan = StagePlan.Count == 1 ? StagePlan : [.. StagePlan.Append(StageManager.CurrentLastStage).Take(1)];
         }
     }
 }

@@ -1137,7 +1137,7 @@ public class SettingsViewModel : Screen
     public string GuideNightThemeName => LocalizationHelper.GetString("Guide.Demo.NightTheme");
 
     private readonly LocalizedObservableList<string> _guideDemoStageList = new(
-        (string.Empty, "TaskQueue.Stage.Label.Default"),
+        (StageManager.CurrentLastStage, "TaskQueue.Stage.Label.Default"),
         (FightTaskUserControlModel.AnnihilationName, "TaskQueue.Annihilation.Current"));
 
     /// <summary>

@@ -18,6 +18,7 @@ using System.Linq;
 using MaaWpfGui.Extensions;
 using MaaWpfGui.Helper;
 using MaaWpfGui.Main;
+using MaaWpfGui.Services;
 using MaaWpfGui.Utilities;
 using MaaWpfGui.ViewModels;
 using MaaWpfGui.ViewModels.UserControl.Settings;
@@ -51,7 +52,7 @@ public class GuideDemoTaskItem : PropertyChangedBase, IDisposable
 
     private bool _renameBadgeVisible;
 
-    private string _demoStage = string.Empty;
+    private string _demoStage = StageManager.CurrentLastStage;
 
     private bool _demoUseWeeklySchedule;
 
@@ -198,7 +199,7 @@ public class GuideDemoTaskItem : PropertyChangedBase, IDisposable
     }
 
     /// <summary>
-    /// Gets or sets the demo stage of a Fight task：空串为 ｢当前/上次｣，剿灭关卡值与 FightTaskUserControlModel.AnnihilationName 一致。仅 Fight 任务有效。
+    /// Gets or sets the demo stage of a Fight task：<see cref="StageManager.CurrentLastStage"/> 为 ｢当前/上次｣，剿灭关卡值与 FightTaskUserControlModel.AnnihilationName 一致。仅 Fight 任务有效。
     /// </summary>
     public string DemoStage
     {

@@ -28,7 +28,7 @@ Each plan contains the following:
 
 | Setting | Description |
 | :---------------- | :--------------------------------------------------------------------------------------------------------------------- |
-| Stage Selection | Select the stage to farm. Supports regular stages, chip stages, resource stages, etc. "Current/Last" is not supported. |
+| Stage Selection | Select the stage to farm. Supports regular stages, chip stages, resource stages, etc. "Current/Last (once)" is not supported; selecting "Not selected" skips this plan. |
 | Specified Drop | Select the target drop material. Each stage may have multiple drops; choose the one you actually need. |
 | Target Inventory | Set the target quantity for the material. The plan completes automatically when reached. |
 | Use Sanity Potion | Check to set the number of sanity potions to use. |
